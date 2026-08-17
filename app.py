@@ -916,9 +916,13 @@ def main():
             
             num_sel = len(selected_variables)
             
+            selected_chart = None
+            chart_custom_title = ""
+            chart_height = 500
+            show_trendline = False
+            
             if num_sel == 0:
                 st.warning("Please select at least 1 column.")
-                selected_chart = None
             else:
                 sel_types = [get_col_type(df[col]) for col in selected_variables]
                 type_summary = []
@@ -934,160 +938,52 @@ def main():
                 
                 CHART_RULES = [
                     {
-                        "name": "Histogram",
-                        "req_cols": 1,
-                        "condition": numeric_count == 1 and num_sel == 1,
-                        "desc": "Single continuous variable distribution with frequency bins."
-                    },
-                    {
-                        "name": "Density Curve",
-                        "req_cols": 1,
-                        "condition": numeric_count == 1 and num_sel == 1,
-                        "desc": "Smooth Gaussian kernel density estimate curve."
-                    },
-                    {
-                        "name": "Box Plot",
-                        "req_cols": 1,
-                        "condition": numeric_count == 1 and num_sel == 1,
-                        "desc": "Five-number summary showing median, quartiles & outliers."
-                    },
-                    {
-                        "name": "Violin Plot",
-                        "req_cols": 1,
-                        "condition": numeric_count == 1 and num_sel == 1,
-                        "desc": "Combines box plot with continuous probability density."
-                    },
-                    {
-                        "name": "Cumulative (ECDF)",
-                        "req_cols": 1,
-                        "condition": numeric_count == 1 and num_sel == 1,
-                        "desc": "Empirical cumulative distribution function."
-                    },
-                    {
                         "name": "Bar Chart",
                         "req_cols": 1,
-                        "condition": (cat_count == 1 or numeric_count == 1) and num_sel == 1,
-                        "desc": "Frequency counts across categories or discrete classes."
+                        "condition": num_sel >= 1,
+                        "desc": "Vertical standing bars for individual records and categories."
+                    },
+                    {
+                        "name": "Horizontal Bar Chart",
+                        "req_cols": 1,
+                        "condition": num_sel >= 1,
+                        "desc": "Horizontal standing bars extending along the horizontal axis."
                     },
                     {
                         "name": "Pie Chart",
                         "req_cols": 1,
-                        "condition": (cat_count == 1 or (numeric_count == 1 and df[selected_variables[0]].nunique() <= 15)) and num_sel == 1,
+                        "condition": num_sel >= 1 and num_sel <= 2,
                         "desc": "Proportional composition chart for categories."
                     },
                     {
-                        "name": "Scatter Plot",
-                        "req_cols": 2,
-                        "condition": numeric_count == 2 and num_sel == 2,
-                        "desc": "Bivariate correlation and relationship between two continuous variables."
+                        "name": "Box Plot",
+                        "req_cols": 1,
+                        "condition": numeric_count >= 1,
+                        "desc": "Five-number summary showing median, quartiles & outliers."
                     },
                     {
                         "name": "Line Chart",
                         "req_cols": 2,
-                        "condition": (numeric_count == 2 or (date_count == 1 and numeric_count == 1)) and num_sel == 2,
-                        "desc": "Sequential / temporal trend of continuous metrics."
+                        "condition": num_sel >= 2 and (numeric_count >= 1),
+                        "desc": "Sequential / temporal trend line chart."
                     },
                     {
-                        "name": "Area Chart",
+                        "name": "Trend Line",
                         "req_cols": 2,
-                        "condition": (numeric_count == 2 or (date_count == 1 and numeric_count == 1)) and num_sel == 2,
-                        "desc": "Filled area showing cumulative or temporal volume."
+                        "condition": num_sel >= 2 and numeric_count >= 2,
+                        "desc": "Bivariate correlation scatter plot with Ordinary Least Squares (OLS) linear trendline."
                     },
                     {
-                        "name": "2D Density Heatmap",
+                        "name": "Scatter Plot",
                         "req_cols": 2,
-                        "condition": numeric_count == 2 and num_sel == 2,
-                        "desc": "Bivariate probability density isolines."
+                        "condition": num_sel >= 2 and numeric_count >= 2,
+                        "desc": "Bivariate or trivariate correlation scatter plot."
                     },
                     {
-                        "name": "Box Plot by Category",
-                        "req_cols": 2,
-                        "condition": (numeric_count == 1 and cat_count == 1) and num_sel == 2,
-                        "desc": "Distribution of a continuous variable split across discrete categories."
-                    },
-                    {
-                        "name": "Violin Plot by Category",
-                        "req_cols": 2,
-                        "condition": (numeric_count == 1 and cat_count == 1) and num_sel == 2,
-                        "desc": "Multi-modal density profiles segmented by category."
-                    },
-                    {
-                        "name": "Strip Plot",
-                        "req_cols": 2,
-                        "condition": (numeric_count == 1 and cat_count == 1) and num_sel == 2,
-                        "desc": "Jittered individual data point clusters by category."
-                    },
-                    {
-                        "name": "Category Bar (Aggregated)",
-                        "req_cols": 2,
-                        "condition": (numeric_count == 1 and cat_count == 1) and num_sel == 2,
-                        "desc": "Mean, Sum, or Median metric aggregated per category."
-                    },
-                    {
-                        "name": "Contingency Heatmap",
-                        "req_cols": 2,
-                        "condition": cat_count == 2 and num_sel == 2,
-                        "desc": "Bivariate frequency matrix between two categorical variables."
-                    },
-                    {
-                        "name": "Grouped Bar Chart",
-                        "req_cols": 2,
-                        "condition": cat_count == 2 and num_sel == 2,
-                        "desc": "Sub-category breakdowns stacked or grouped side-by-side."
-                    },
-                    {
-                        "name": "Sunburst Chart",
-                        "req_cols": 2,
-                        "condition": (cat_count >= 2) and (num_sel == 2 or num_sel == 3),
-                        "desc": "Concentric radial hierarchy displaying structural breakdowns."
-                    },
-                    {
-                        "name": "3D Scatter Plot",
-                        "req_cols": 3,
-                        "condition": numeric_count == 3 and num_sel == 3,
-                        "desc": "Interactive 3D volumetric space across three continuous variables."
-                    },
-                    {
-                        "name": "Bubble Chart",
-                        "req_cols": 3,
-                        "condition": numeric_count == 3 and num_sel == 3,
-                        "desc": "2D scatter plot where 3rd continuous variable scales marker size."
-                    },
-                    {
-                        "name": "Color Scatter Plot",
-                        "req_cols": 3,
-                        "condition": (numeric_count == 2 and cat_count == 1) and num_sel == 3,
-                        "desc": "2D continuous scatter plot segmented by categorical color palette."
-                    },
-                    {
-                        "name": "Color Scatter Plot (Continuous)",
-                        "req_cols": 3,
-                        "condition": numeric_count == 3 and num_sel == 3,
-                        "desc": "2D scatter plot where 3rd continuous variable determines point color."
-                    },
-                    {
-                        "name": "Faceted Scatter Plot",
-                        "req_cols": 3,
-                        "condition": (numeric_count == 2 and cat_count == 1) and num_sel == 3,
-                        "desc": "Side-by-side subplots for each unique class."
-                    },
-                    {
-                        "name": "Treemap",
-                        "req_cols": 3,
-                        "condition": ((cat_count == 2 and numeric_count == 1) or cat_count == 3) and num_sel == 3,
-                        "desc": "Nested rectangular tiles proportional to categorical frequency or continuous metrics."
-                    },
-                    {
-                        "name": "Parallel Categories",
-                        "req_cols": 3,
-                        "condition": cat_count >= 2 and num_sel == 3,
-                        "desc": "Multi-dimensional categorical flow diagram."
-                    },
-                    {
-                        "name": "2-Category Bar (Aggregated)",
-                        "req_cols": 3,
-                        "condition": (cat_count == 2 and numeric_count == 1) and num_sel == 3,
-                        "desc": "Continuous metric aggregated across primary and secondary categories."
+                        "name": "Histogram",
+                        "req_cols": 1,
+                        "condition": numeric_count >= 1,
+                        "desc": "Continuous variable distribution with frequency bins."
                     }
                 ]
                 
@@ -1119,11 +1015,8 @@ def main():
                 chart_height = st.slider("Chart Height (px):", min_value=350, max_value=750, value=500, step=50)
                 
                 show_trendline = False
-                agg_method = "mean"
-                if selected_chart == "Scatter Plot":
-                    show_trendline = st.checkbox("Include Ordinary Least Squares (OLS) Trendline", value=True)
-                elif "Aggregated" in (selected_chart or ""):
-                    agg_method = st.selectbox("Aggregation Metric:", ["mean", "sum", "median", "count"])
+                if selected_chart in ["Scatter Plot", "Trend Line"]:
+                    show_trendline = st.checkbox("Include Ordinary Least Squares (OLS) Trendline", value=(selected_chart == "Trend Line"))
                 
                 st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
                 btn_create = st.button("✨ Create Visualization", type="primary")
@@ -1134,8 +1027,7 @@ def main():
                         "chart_type": selected_chart,
                         "title": chart_custom_title,
                         "height": chart_height,
-                        "trendline": show_trendline,
-                        "agg": agg_method
+                        "trendline": show_trendline
                     }
         
         with col_sel_right:
@@ -1156,266 +1048,214 @@ def main():
                 cur_title = active_cfg.get("title", chart_custom_title)
                 cur_height = active_cfg.get("height", chart_height)
                 cur_trend = active_cfg.get("trendline", False)
-                cur_agg = active_cfg.get("agg", "mean")
                 
                 fig = None
                 
                 try:
                     if cur_chart == "Histogram":
-                        fig = px.histogram(
-                            df,
-                            x=col_list[0],
-                            marginal="box",
-                            title=cur_title,
-                            opacity=0.85
-                        )
-                    elif cur_chart == "Density Curve":
-                        fig = ff.create_distplot(
-                            [df[col_list[0]].dropna().values],
-                            group_labels=[col_list[0]],
-                            show_hist=True,
-                            show_rug=False
-                        )
-                        fig.update_layout(title_text=cur_title)
-                    elif cur_chart == "Box Plot":
-                        fig = px.box(
-                            df,
-                            y=col_list[0],
-                            points="all",
-                            title=cur_title
-                        )
-                    elif cur_chart == "Violin Plot":
-                        fig = px.violin(
-                            df,
-                            y=col_list[0],
-                            box=True,
-                            points="all",
-                            title=cur_title
-                        )
-                    elif cur_chart == "Cumulative (ECDF)":
-                        fig = px.ecdf(
-                            df,
-                            x=col_list[0],
-                            title=cur_title
-                        )
+                        if len(col_list) == 1:
+                            fig = px.histogram(
+                                df,
+                                x=col_list[0],
+                                marginal="box",
+                                title=cur_title,
+                                opacity=0.85
+                            )
+                        else:
+                            cat_items = [c for c in col_list if get_col_type(df[c]) == "Categorical"]
+                            color_arg = cat_items[0] if cat_items else (col_list[1] if len(col_list) > 1 else None)
+                            fig = px.histogram(
+                                df,
+                                x=col_list[0],
+                                color=color_arg,
+                                barmode="overlay",
+                                title=cur_title,
+                                opacity=0.85
+                            )
+
                     elif cur_chart == "Bar Chart":
-                        val_counts = df[col_list[0]].value_counts().reset_index()
-                        val_counts.columns = [col_list[0], "Frequency"]
-                        fig = px.bar(
-                            val_counts,
-                            x=col_list[0],
-                            y="Frequency",
-                            text="Frequency",
-                            title=cur_title,
-                            color="Frequency",
-                            color_continuous_scale="Viridis"
-                        )
+                        if len(col_list) == 1:
+                            val_counts = df[col_list[0]].value_counts().reset_index()
+                            val_counts.columns = [col_list[0], "Frequency"]
+                            fig = px.bar(
+                                val_counts,
+                                x=col_list[0],
+                                y="Frequency",
+                                text="Frequency",
+                                title=cur_title,
+                                color=col_list[0],
+                                barmode='group'
+                            )
+                        elif len(col_list) == 2:
+                            cat_c = col_list[0] if get_col_type(df[col_list[0]]) == "Categorical" else col_list[1]
+                            num_c = col_list[1] if cat_c == col_list[0] else col_list[0]
+                            fig = px.bar(
+                                df,
+                                x=cat_c,
+                                y=num_c,
+                                barmode='group',
+                                color=cat_c,
+                                text_auto='.2f',
+                                title=cur_title
+                            )
+                        else:
+                            fig = px.bar(
+                                df,
+                                x=col_list[0],
+                                y=col_list[1],
+                                color=col_list[2],
+                                barmode='group',
+                                text_auto='.2f',
+                                title=cur_title
+                            )
+
+                    elif cur_chart == "Horizontal Bar Chart":
+                        if len(col_list) == 1:
+                            val_counts = df[col_list[0]].value_counts().reset_index()
+                            val_counts.columns = [col_list[0], "Frequency"]
+                            fig = px.bar(
+                                val_counts,
+                                x="Frequency",
+                                y=col_list[0],
+                                orientation='h',
+                                barmode='group',
+                                text="Frequency",
+                                title=cur_title,
+                                color=col_list[0]
+                            )
+                        elif len(col_list) == 2:
+                            cat_c = col_list[0] if get_col_type(df[col_list[0]]) == "Categorical" else col_list[1]
+                            num_c = col_list[1] if cat_c == col_list[0] else col_list[0]
+                            fig = px.bar(
+                                df,
+                                x=num_c,
+                                y=cat_c,
+                                orientation='h',
+                                barmode='group',
+                                color=cat_c,
+                                text_auto='.2f',
+                                title=cur_title
+                            )
+                        else:
+                            fig = px.bar(
+                                df,
+                                x=col_list[1],
+                                y=col_list[0],
+                                color=col_list[2],
+                                orientation='h',
+                                barmode='group',
+                                text_auto='.2f',
+                                title=cur_title
+                            )
+
                     elif cur_chart == "Pie Chart":
-                        val_counts = df[col_list[0]].value_counts().reset_index().head(12)
-                        val_counts.columns = [col_list[0], "Count"]
-                        fig = px.pie(
-                            val_counts,
-                            names=col_list[0],
-                            values="Count",
-                            hole=0.45,
-                            title=cur_title
-                        )
-                    elif cur_chart == "Scatter Plot":
-                        trend_arg = "ols" if cur_trend else None
-                        fig = px.scatter(
-                            df,
-                            x=col_list[0],
-                            y=col_list[1],
-                            trendline=trend_arg,
-                            title=cur_title,
-                            opacity=0.85
-                        )
-                        fig.update_traces(marker=dict(size=9, line=dict(width=0.8, color='rgba(255,255,255,0.7)')))
+                        if len(col_list) == 1:
+                            val_counts = df[col_list[0]].value_counts().reset_index().head(12)
+                            val_counts.columns = [col_list[0], "Count"]
+                            fig = px.pie(
+                                val_counts,
+                                names=col_list[0],
+                                values="Count",
+                                hole=0.45,
+                                title=cur_title
+                            )
+                        else:
+                            fig = px.pie(
+                                df,
+                                names=col_list[0],
+                                values=col_list[1],
+                                hole=0.45,
+                                title=cur_title
+                            )
+
+                    elif cur_chart == "Box Plot":
+                        if len(col_list) == 1:
+                            fig = px.box(
+                                df,
+                                y=col_list[0],
+                                points="all",
+                                title=cur_title
+                            )
+                        else:
+                            cat_c = [c for c in col_list if get_col_type(df[c]) == "Categorical"]
+                            num_c = [c for c in col_list if get_col_type(df[c]) == "Numeric"]
+                            if cat_c and num_c:
+                                fig = px.box(
+                                    df,
+                                    x=cat_c[0],
+                                    y=num_c[0],
+                                    color=cat_c[0],
+                                    points="outliers",
+                                    title=cur_title
+                                )
+                            else:
+                                fig = px.box(
+                                    df,
+                                    y=col_list[0],
+                                    x=col_list[1] if len(col_list) > 1 else None,
+                                    title=cur_title
+                                )
+
                     elif cur_chart == "Line Chart":
                         sort_df = df.sort_values(by=col_list[0])
+                        color_arg = col_list[2] if len(col_list) >= 3 else None
                         fig = px.line(
                             sort_df,
                             x=col_list[0],
                             y=col_list[1],
+                            color=color_arg,
                             title=cur_title
                         )
-                    elif cur_chart == "Area Chart":
-                        sort_df = df.sort_values(by=col_list[0])
-                        fig = px.area(
-                            sort_df,
-                            x=col_list[0],
-                            y=col_list[1],
-                            title=cur_title
-                        )
-                    elif cur_chart == "2D Density Heatmap":
-                        fig = px.density_contour(
-                            df,
-                            x=col_list[0],
-                            y=col_list[1],
-                            title=cur_title
-                        )
-                        fig.update_traces(contours_coloring="fill", contours_showlabels=True)
-                    elif cur_chart == "Box Plot by Category":
-                        cat_c = col_list[0] if get_col_type(df[col_list[0]]) == "Categorical" else col_list[1]
-                        num_c = col_list[1] if cat_c == col_list[0] else col_list[0]
-                        fig = px.box(
-                            df,
-                            x=cat_c,
-                            y=num_c,
-                            color=cat_c,
-                            points="outliers",
-                            title=cur_title
-                        )
-                    elif cur_chart == "Violin Plot by Category":
-                        cat_c = col_list[0] if get_col_type(df[col_list[0]]) == "Categorical" else col_list[1]
-                        num_c = col_list[1] if cat_c == col_list[0] else col_list[0]
-                        fig = px.violin(
-                            df,
-                            x=cat_c,
-                            y=num_c,
-                            color=cat_c,
-                            box=True,
-                            points="all",
-                            title=cur_title
-                        )
-                    elif cur_chart == "Strip Plot":
-                        cat_c = col_list[0] if get_col_type(df[col_list[0]]) == "Categorical" else col_list[1]
-                        num_c = col_list[1] if cat_c == col_list[0] else col_list[0]
-                        fig = px.strip(
-                            df,
-                            x=cat_c,
-                            y=num_c,
-                            color=cat_c,
-                            title=cur_title
-                        )
-                    elif cur_chart == "Category Bar (Aggregated)":
-                        cat_c = col_list[0] if get_col_type(df[col_list[0]]) == "Categorical" else col_list[1]
-                        num_c = col_list[1] if cat_c == col_list[0] else col_list[0]
-                        agg_df = df.groupby(cat_c)[num_c].agg(cur_agg).reset_index()
-                        fig = px.bar(
-                            agg_df,
-                            x=cat_c,
-                            y=num_c,
-                            color=num_c,
-                            text_auto='.2f',
-                            title=f"{cur_title} ({cur_agg.upper()})"
-                        )
-                    elif cur_chart == "Contingency Heatmap":
-                        ct = pd.crosstab(df[col_list[0]], df[col_list[1]])
-                        fig = px.imshow(
-                            ct,
-                            text_auto=True,
-                            aspect="auto",
-                            color_continuous_scale="Viridis",
-                            title=cur_title
-                        )
-                    elif cur_chart == "Grouped Bar Chart":
-                        ct_long = df.groupby([col_list[0], col_list[1]]).size().reset_index(name='Count')
-                        fig = px.bar(
-                            ct_long,
-                            x=col_list[0],
-                            y='Count',
-                            color=col_list[1],
-                            barmode='group',
-                            title=cur_title
-                        )
-                    elif cur_chart == "Sunburst Chart":
-                        cat_items = [c for c in col_list if get_col_type(df[c]) == "Categorical"]
-                        if not cat_items:
-                            cat_items = col_list
-                        fig = px.sunburst(
-                            df,
-                            path=cat_items,
-                            title=cur_title
-                        )
-                    elif cur_chart == "3D Scatter Plot":
-                        fig = px.scatter_3d(
-                            df,
-                            x=col_list[0],
-                            y=col_list[1],
-                            z=col_list[2],
-                            color=col_list[2],
-                            opacity=0.85,
-                            title=cur_title
-                        )
-                        fig.update_traces(marker=dict(size=5, line=dict(width=0.5, color='rgba(255,255,255,0.5)')))
-                    elif cur_chart == "Bubble Chart":
-                        size_vals = np.abs(df[col_list[2]].fillna(df[col_list[2]].median()))
-                        fig = px.scatter(
-                            df,
-                            x=col_list[0],
-                            y=col_list[1],
-                            size=size_vals,
-                            color=col_list[2],
-                            title=cur_title,
-                            opacity=0.85
-                        )
-                        fig.update_traces(marker=dict(line=dict(width=0.8, color='rgba(255,255,255,0.7)')))
-                    elif cur_chart == "Color Scatter Plot":
-                        cat_c = [c for c in col_list if get_col_type(df[c]) == "Categorical"][0]
-                        num_cs = [c for c in col_list if c != cat_c]
-                        df_plot = df.copy()
-                        df_plot[cat_c] = df_plot[cat_c].astype(str)
-                        fig = px.scatter(
-                            df_plot,
-                            x=num_cs[0],
-                            y=num_cs[1],
-                            color=cat_c,
-                            title=cur_title,
-                            opacity=0.85
-                        )
+
+                    elif cur_chart == "Trend Line":
+                        color_arg = col_list[2] if len(col_list) >= 3 else None
+                        if color_arg and get_col_type(df[color_arg]) == "Categorical":
+                            df_plot = df.copy()
+                            df_plot[color_arg] = df_plot[color_arg].astype(str)
+                            fig = px.scatter(
+                                df_plot,
+                                x=col_list[0],
+                                y=col_list[1],
+                                color=color_arg,
+                                trendline="ols",
+                                title=cur_title,
+                                opacity=0.85
+                            )
+                        else:
+                            fig = px.scatter(
+                                df,
+                                x=col_list[0],
+                                y=col_list[1],
+                                color=color_arg,
+                                trendline="ols",
+                                title=cur_title,
+                                opacity=0.85
+                            )
                         fig.update_traces(marker=dict(size=9, line=dict(width=0.8, color='rgba(255,255,255,0.7)')))
-                    elif cur_chart == "Color Scatter Plot (Continuous)":
-                        fig = px.scatter(
-                            df,
-                            x=col_list[0],
-                            y=col_list[1],
-                            color=col_list[2],
-                            title=cur_title,
-                            opacity=0.85
-                        )
+
+                    elif cur_chart == "Scatter Plot":
+                        color_arg = col_list[2] if len(col_list) >= 3 else None
+                        if color_arg and get_col_type(df[color_arg]) == "Categorical":
+                            df_plot = df.copy()
+                            df_plot[color_arg] = df_plot[color_arg].astype(str)
+                            fig = px.scatter(
+                                df_plot,
+                                x=col_list[0],
+                                y=col_list[1],
+                                color=color_arg,
+                                title=cur_title,
+                                opacity=0.85
+                            )
+                        else:
+                            fig = px.scatter(
+                                df,
+                                x=col_list[0],
+                                y=col_list[1],
+                                color=color_arg,
+                                title=cur_title,
+                                opacity=0.85
+                            )
                         fig.update_traces(marker=dict(size=9, line=dict(width=0.8, color='rgba(255,255,255,0.7)')))
-                    elif cur_chart == "Faceted Scatter Plot":
-                        cat_c = [c for c in col_list if get_col_type(df[c]) == "Categorical"][0]
-                        num_cs = [c for c in col_list if c != cat_c]
-                        df_plot = df.copy()
-                        df_plot[cat_c] = df_plot[cat_c].astype(str)
-                        fig = px.scatter(
-                            df_plot,
-                            x=num_cs[0],
-                            y=num_cs[1],
-                            facet_col=cat_c,
-                            color=cat_c,
-                            title=cur_title
-                        )
-                        fig.update_traces(marker=dict(size=9, line=dict(width=0.8, color='rgba(255,255,255,0.7)')))
-                    elif cur_chart == "Treemap":
-                        cat_items = [c for c in col_list if get_col_type(df[c]) == "Categorical"]
-                        num_items = [c for c in col_list if get_col_type(df[c]) == "Numeric"]
-                        val_arg = num_items[0] if num_items else None
-                        fig = px.treemap(
-                            df,
-                            path=cat_items if cat_items else col_list,
-                            values=val_arg,
-                            title=cur_title
-                        )
-                    elif cur_chart == "Parallel Categories":
-                        fig = px.parallel_categories(
-                            df[col_list],
-                            title=cur_title
-                        )
-                    elif cur_chart == "2-Category Bar (Aggregated)":
-                        num_c = [c for c in col_list if get_col_type(df[c]) == "Numeric"][0]
-                        cat_cs = [c for c in col_list if c != num_c]
-                        agg_df = df.groupby(cat_cs)[num_c].agg(cur_agg).reset_index()
-                        fig = px.bar(
-                            agg_df,
-                            x=cat_cs[0],
-                            y=num_c,
-                            color=cat_cs[1],
-                            barmode='group',
-                            title=f"{cur_title} ({cur_agg.upper()})"
-                        )
 
                     if fig:
                         fig = apply_plotly_theme(fig, selected_palette)
