@@ -12,6 +12,8 @@ def main():
     if "data_df" not in st.session_state:
         st.session_state["data_df"] = None
         st.session_state["data_title"] = ""
+    if "ai_provider" not in st.session_state:
+        st.session_state["ai_provider"] = "Google Gemini"
     
     df = st.session_state["data_df"]
     dataset_title = st.session_state["data_title"]
@@ -57,11 +59,6 @@ def main():
             
             st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 18px 0;'>", unsafe_allow_html=True)
             
-            st.markdown("<div style='font-size:0.8rem; font-weight:700; color:#94a3b8; text-transform: uppercase; letter-spacing:0.08em; margin-bottom:8px;'>🤖 AI MODEL ENGINE</div>", unsafe_allow_html=True)
-            ai_provider = st.selectbox("Active AI Model:", ["Google Gemini", "OpenAI"], label_visibility="collapsed")
-            
-            st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 18px 0;'>", unsafe_allow_html=True)
-            
             if st.button("🔄 Change Dataset", use_container_width=True):
                 st.session_state["data_df"] = None
                 st.session_state["data_title"] = ""
@@ -87,6 +84,13 @@ def main():
             st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 18px 0;'>", unsafe_allow_html=True)
             st.markdown("<div style='font-size: 0.78rem; color: #64748b; line-height: 1.5; padding: 0 4px;'>Upload a CSV dataset in the main area to unlock all statistical engines and visualizer tools.</div>", unsafe_allow_html=True)
             active_tab = None
+
+        st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 18px 0;'>", unsafe_allow_html=True)
+        st.markdown("<div style='font-size:0.8rem; font-weight:700; color:#94a3b8; text-transform: uppercase; letter-spacing:0.08em; margin-bottom:8px;'>🤖 AI MODEL ENGINE</div>", unsafe_allow_html=True)
+        provider_options = ["Google Gemini", "OpenAI"]
+        default_idx = provider_options.index(st.session_state["ai_provider"])
+        ai_provider = st.selectbox("Active AI Model:", provider_options, index=default_idx, label_visibility="collapsed")
+        st.session_state["ai_provider"] = ai_provider
 
     if df is None:
         st.markdown("<div style='height: 40px;'></div>", unsafe_allow_html=True)
