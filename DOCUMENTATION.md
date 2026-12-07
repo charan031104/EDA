@@ -71,8 +71,8 @@ Create a `.env` file in the project root directory with the following structure:
 ```ini
 SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=587
-SMTP_SENDER_EMAIL=gson73835@gmail.com
-SMTP_PASSWORD=vjar aspn pptd tkrx
+SMTP_SENDER_EMAIL=your_email@gmail.com
+SMTP_PASSWORD=your_app_password
 
 # AI Provider Keys (At least one required for AI Dataset Consultant)
 GEMINI_API_KEY=your_gemini_api_key_here
