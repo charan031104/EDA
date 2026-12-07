@@ -28,8 +28,8 @@ Create a `.env` file in the root directory:
 ```ini
 SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=587
-SMTP_SENDER_EMAIL=gson73835@gmail.com
-SMTP_PASSWORD=vjar aspn pptd tkrx
+SMTP_SENDER_EMAIL=your_email@gmail.com
+SMTP_PASSWORD=your_app_password
 GEMINI_API_KEY=your_gemini_key_here
 OPENAI_API_KEY=your_openai_key_here
 ```
@@ -44,4 +44,4 @@ Open **`http://localhost:8501`** in your browser.
 
 ## 📖 Complete Documentation
 
-For comprehensive technical specifications, mathematical chart rules, PDF generation specs, and full manual, see **[DOCUMENTATION.md](file:///c:/Users/CHERRY/Downloads/EDA_IT/DOCUMENTATION.md)**.
+For comprehensive technical specifications, mathematical chart rules, PDF generation specs, and full manual, see **[DOCUMENTATION.md](./DOCUMENTATION.md)**.
